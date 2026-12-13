@@ -1,0 +1,86 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 7 0 R >> endobj
+4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 8 0 R >> endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+7 0 obj << /Length 4181 >> stream
+BT /F2 20 Tf 48 780 Td (SHRIRAM VS) Tj ET
+BT /F1 9.2 Tf 48 760 Td (Bengaluru, Karnataka - 560049  |  +91 9108628424  |  vsshriram77@gmail.com  |  shriram.cse24@cmrit.ac.in) Tj ET
+BT /F1 9.2 Tf 48 747 Td (GitHub: github.com/shribeingshri  |  LinkedIn: linkedin.com/in/shriram-vs-4ba367270) Tj ET
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 726 Td (CAREER OBJECTIVE) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 722 m 547 722 l S 0 0 0 RG
+BT /F1 9.2 Tf 48 709 Td (Computer Science student and full stack developer experienced in building AI-enabled web applications with React, Node.js,) Tj ET
+BT /F1 9.2 Tf 48 696.5 Td (and MongoDB. Strong foundation in data structures, algorithms, and REST API design, with proven leadership experience) Tj ET
+BT /F1 9.2 Tf 48 684.0 Td (managing events with 100-150 participants. Dedicated to building scalable backend and frontend systems.) Tj ET
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 663.5 Td (EDUCATION) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 659.5 m 547 659.5 l S 0 0 0 RG
+BT /F2 9.8 Tf 48 646.5 Td (Bachelor of Engineering \(B.E.\) - Computer Science and Engineering  |  CMR Institute of Technology, Bengaluru) Tj ET
+BT /F1 9.2 Tf 48 633.0 Td (CGPA: 8.5  |  2028 \(Pursuing\)) Tj ET
+BT /F2 9.8 Tf 48 620.5 Td (12th Grade - Science  |  Lake Montfort School, Bengaluru  |  88.4% \(2024\)) Tj ET
+BT /F2 9.8 Tf 48 607.0 Td (10th Grade  |  New Baldwin International School, Bengaluru  |  86% \(2022\)) Tj ET
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 585.5 Td (TECHNICAL SKILLS) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 581.5 m 547 581.5 l S 0 0 0 RG
+BT /F1 9.2 Tf 48 568.5 Td (Languages: Java, Python, JavaScript, TypeScript, SQL, C, HTML, CSS) Tj ET
+BT /F1 9.2 Tf 48 556.0 Td (Frameworks & AI: React.js, Next.js, Node.js, Express.js, FastAPI, PyTorch, Sentence-Transformers, scikit-learn, Tailwind CSS) Tj ET
+BT /F1 9.2 Tf 48 543.5 Td (Databases & Tools: PostgreSQL, Supabase, Prisma, MongoDB, MySQL, IndexedDB, Git, GitHub, Postman, Linux, Vercel) Tj ET
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 523.0 Td (PROJECTS) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 519.0 m 547 519.0 l S 0 0 0 RG
+BT /F2 9.8 Tf 48 506.0 Td (Proof Research  |  Gardenia 2K26 Hackathon - Winner \(First Prize\)  |  proofresearch.vercel.app) Tj ET
+BT /F1 9.2 Tf 48 492.5 Td (Stack: React.js, TypeScript, Vite, Tailwind CSS, Supabase, PostgreSQL, Python, FastAPI, Sentence-Transformers, scikit-learn) Tj ET
+BT /F1 9.2 Tf 48 480.0 Td (- Won First Prize at Gardenia 2K26 Hackathon; checks research idea overlap and manages team contributions & rewards.) Tj ET
+BT /F1 9.2 Tf 48 467.5 Td (- Built FastAPI similarity service using 384-dim MiniLM embeddings + 6-view Random Forest ensemble flagging overlap.) Tj ET
+BT /F1 9.2 Tf 48 455.0 Td (- Architected 32-table \(14-migration\) Supabase/PostgreSQL schema, SHA-256 hash-linked provenance ledger, & escrow rewards.) Tj ET
+BT /F2 9.8 Tf 48 442.5 Td (Saakshya - Voice-First ASHA Field Register  |  Gnani Voice Hackathon 2026  |  sakshya-web.vercel.app) Tj ET
+BT /F1 9.2 Tf 48 429.0 Td (Stack: Python, FastAPI, WebSockets, Gnani Prisma/Timbre STT/TTS, Silero ONNX VAD, Gemini API, Next.js, TypeScript, IndexedDB) Tj ET
+BT /F1 9.2 Tf 48 416.5 Td (- Voice-first maternal & newborn register converting Indic/English code-mixed home-visit audio into structured NHM records.) Tj ET
+BT /F1 9.2 Tf 48 404.0 Td (- Streamed 16 kHz PCM over FastAPI WebSockets with Silero ONNX VAD barge-in & 44 MoHFW-cited emergency danger signs.) Tj ET
+BT /F1 9.2 Tf 48 391.5 Td (- Built 10-language Next.js portal with 9-state spoken read-back, IndexedDB offline drafts, and PHC supervisor alerts.) Tj ET
+BT /F2 9.8 Tf 48 379.0 Td (Skin Disease Detection \(SkinCare AI\)  |  2026  |  github.com/shribeingshri/SkinCare) Tj ET
+BT /F1 9.2 Tf 48 365.5 Td (Stack: React.js, Vite, Node.js, Express.js, MongoDB, PyTorch, torchvision, Google Gemini API, Cloudinary) Tj ET
+BT /F1 9.2 Tf 48 353.0 Td (- Full-stack dermatology screening prototype \(12 Express routes, 6 Mongoose models, PyTorch transfer-learning pipeline\).) Tj ET
+BT /F1 9.2 Tf 48 340.5 Td (- Adaptive symptom consultation ranking follow-up questions by entropy & information gain with audit trail and OAuth/JWT.) Tj ET
+endstream endobj
+8 0 obj << /Length 2991 >> stream
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 772 Td (ADDITIONAL OPEN-SOURCE & ENGINEERING PROJECTS \(GITHUB\)) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 768 m 547 768 l S 0 0 0 RG
+BT /F2 9.8 Tf 48 755 Td (Apex Precision - Enterprise Manufacturing ERP  |  apex-precision-teal.vercel.app) Tj ET
+BT /F1 9.2 Tf 48 741.5 Td (- TypeScript monorepo ERP with 30 Prisma/PostgreSQL ACID models, 21 REST routers, 7x47 RBAC, and Decimal.js GST invoicing.) Tj ET
+BT /F2 9.8 Tf 48 729.0 Td (PAUSE - Multi-Surface AI Scam Detection  |  pause-sandy-phi.vercel.app) Tj ET
+BT /F1 9.2 Tf 48 715.5 Td (- Hybrid 14-tactic rules + 4 scikit-learn models + URLhaus across Web, 1930 Rescue Flow, Chrome MV3 Extension, and Android.) Tj ET
+BT /F2 9.8 Tf 48 703.0 Td (Solvendo - Two-Stage Entity Reconciler & Adversarial Verifier  |  github.com/shribeingshri/Solvendo-Challenge) Tj ET
+BT /F1 9.2 Tf 48 689.5 Td (- Offline single-core 50k x 50k entity linkage in <90s achieving 99.01% precision and 0.9577 F1 across 3-seed nested CV.) Tj ET
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 669.0 Td (WORK EXPERIENCE) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 665.0 m 547 665.0 l S 0 0 0 RG
+BT /F2 9.8 Tf 48 652.0 Td (Frontend Associate  |  EdAlpha  |  June 2025 - October 2025) Tj ET
+BT /F1 9.2 Tf 48 638.5 Td (- Improved frontend UI/UX layouts, navigation flows, and interactive animations; collaborated on feature refinements.) Tj ET
+BT /F1 9.2 Tf 48 626.0 Td (- Represented EdAlpha in public-facing communications maintaining an approachable, polished brand presence.) Tj ET
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 605.5 Td (LEADERSHIP, HACKATHONS & ACHIEVEMENTS) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 601.5 m 547 601.5 l S 0 0 0 RG
+BT /F1 9.2 Tf 48 588.5 Td (- Gardenia Hackathon 2026: Secured 1st Place \(First Prize\) with team for Proof Research.) Tj ET
+BT /F1 9.2 Tf 48 576.0 Td (- Build Bangalore 2.0 \(2026\): Finalist among 1,024 participating teams; advanced to the final round.) Tj ET
+BT /F1 9.2 Tf 48 563.5 Td (- Smart India Hackathon \(SIH\) 2025 & Amazon ML Challenge 2026: Participant.) Tj ET
+BT /F1 9.2 Tf 48 551.0 Td (- Vice President, Take A Bow Productions \(CMRIT, 2025-2026\): Led college theatre organization, coordinated inter-college) Tj ET
+BT /F1 9.2 Tf 48 538.5 Td (  events with 100-150 participants, and led teams to NITK and VTU fests. Organising Committee Member, Sparda sports fest.) Tj ET
+0.26 0.22 0.79 rg BT /F2 10.5 Tf 48 518.0 Td (CERTIFICATIONS & LANGUAGES) Tj ET 0 0 0 rg
+0.78 0.79 0.85 RG 0.7 w 48 514.0 m 547 514.0 l S 0 0 0 RG
+BT /F1 9.2 Tf 48 501.0 Td (- Copado Salesforce DevOps Certification \(Sept 2026, ID: 080991\)  |  HackerRank Problem Solving Intermediate \(ID: E5C4D1946140\)) Tj ET
+BT /F1 9.2 Tf 48 488.5 Td (- Programming Using Java & DSA using Python \(Infosys Springboard\)  |  Generative AI \(Udemy\)  |  Explainable AI \(CMRIT\)) Tj ET
+BT /F1 9.2 Tf 48 476.0 Td (- Languages: English \(Fluent\), Tamil \(Fluent\), Hindi \(Fluent\), Kannada \(Professional Working Proficiency\)) Tj ET
+endstream endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000393 00000 n 
+0000000463 00000 n 
+0000000538 00000 n 
+0000004771 00000 n 
+trailer << /Size 9 /Root 1 0 R >>
+startxref
+7814
+%%EOF

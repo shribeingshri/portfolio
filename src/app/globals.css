@@ -1,0 +1,313 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Design Tokens & Modern Color Scheme Architecture (Baseline light-dark + Fallback)
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+
+  /* Raw Light Tokens (Warm Apple Off-White, Never Pure #FFF) */
+  --bg-canvas-light: #f6f6f2;
+  --bg-surface-light: rgba(255, 255, 255, 0.72);
+  --bg-elevated-light: rgba(255, 255, 255, 0.88);
+  --text-primary-light: #0d0f14;
+  --text-secondary-light: rgba(13, 15, 20, 0.64);
+  --text-tertiary-light: rgba(13, 15, 20, 0.44);
+  --border-hairline-light: rgba(13, 15, 20, 0.085);
+  --accent-light: #4338ca;
+  --accent-soft-light: rgba(67, 56, 202, 0.11);
+  --glass-shadow-light: 0 20px 50px -15px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --scrollbar-track-light: #ecece6;
+  --scrollbar-thumb-light: #71717a;
+
+  /* Raw Dark Tokens (Deep Obsidian Near-Black, Never Pure #000) */
+  --bg-canvas-dark: #07080c;
+  --bg-surface-dark: rgba(19, 22, 31, 0.68);
+  --bg-elevated-dark: rgba(26, 30, 43, 0.84);
+  --text-primary-dark: #f4f5f8;
+  --text-secondary-dark: rgba(244, 245, 248, 0.64);
+  --text-tertiary-dark: rgba(244, 245, 248, 0.42);
+  --border-hairline-dark: rgba(255, 255, 255, 0.09);
+  --accent-dark: #818cf8;
+  --accent-soft-dark: rgba(129, 140, 248, 0.14);
+  --glass-shadow-dark: 0 24px 60px -16px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --scrollbar-track-dark: #0e1017;
+  --scrollbar-thumb-dark: #636672;
+
+  /* Default Fallback Assignments */
+  --bg-canvas: var(--bg-canvas-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-elevated: var(--bg-elevated-light);
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-tertiary: var(--text-tertiary-light);
+  --border-hairline: var(--border-hairline-light);
+  --color-accent: var(--accent-light);
+  --color-accent-soft: var(--accent-soft-light);
+  --glass-shadow: var(--glass-shadow-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  /* Motion Tokens (Section 5 of Blueprint) */
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fluid: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 200ms;
+  --dur-standard: 420ms;
+  --dur-reveal: 850ms;
+  --dur-page: 950ms;
+
+  /* Dynamic Project Liquid Identity Defaults (Indigo / Violet / Cyan) */
+  --liquid-1: #4f46e5;
+  --liquid-2: #7c3aed;
+  --liquid-3: #06b6d4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: var(--bg-canvas-dark);
+    --bg-surface: var(--bg-surface-dark);
+    --bg-elevated: var(--bg-elevated-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --text-tertiary: var(--text-tertiary-dark);
+    --border-hairline: var(--border-hairline-dark);
+    --color-accent: var(--accent-dark);
+    --color-accent-soft: var(--accent-soft-dark);
+    --glass-shadow: var(--glass-shadow-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+}
+
+/* Map <meta name="color-scheme"> override back to :root */
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: var(--bg-canvas-dark);
+  --bg-surface: var(--bg-surface-dark);
+  --bg-elevated: var(--bg-elevated-dark);
+  --text-primary: var(--text-primary-dark);
+  --text-secondary: var(--text-secondary-dark);
+  --text-tertiary: var(--text-tertiary-dark);
+  --border-hairline: var(--border-hairline-dark);
+  --color-accent: var(--accent-dark);
+  --color-accent-soft: var(--accent-soft-dark);
+  --glass-shadow: var(--glass-shadow-dark);
+  --scrollbar-track: var(--scrollbar-track-dark);
+  --scrollbar-thumb: var(--scrollbar-thumb-dark);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: var(--bg-canvas-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-elevated: var(--bg-elevated-light);
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-tertiary: var(--text-tertiary-light);
+  --border-hairline: var(--border-hairline-light);
+  --color-accent: var(--accent-light);
+  --color-accent-soft: var(--accent-soft-light);
+  --glass-shadow: var(--glass-shadow-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+    --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+    --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-tertiary: light-dark(var(--text-tertiary-light), var(--text-tertiary-dark));
+    --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
+    --color-accent: light-dark(var(--accent-light), var(--accent-dark));
+    --color-accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+}
+
+html {
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 500ms var(--ease-apple),
+      color 500ms var(--ease-apple);
+  }
+}
+
+::selection {
+  background-color: var(--color-accent-soft);
+  color: var(--text-primary);
+}
+
+/* Lenis Recommended Helpers */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Frosted Glass & Surface Primitives
+   ========================================================================== */
+.glass-surface {
+  background: var(--bg-surface);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-pill {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ==========================================================================
+   Fluid Typography (Section 4)
+   ========================================================================== */
+.text-hero {
+  font-size: clamp(2.65rem, 5.8vw + 0.6rem, 5.6rem);
+  line-height: 1.03;
+  letter-spacing: -0.038em;
+}
+
+.text-section-title {
+  font-size: clamp(2rem, 3.8vw + 0.5rem, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.text-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Directional Link Underline (Section 9: left-to-right enter, right-out leave)
+   ========================================================================== */
+.apple-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.apple-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 360ms var(--ease-apple);
+  }
+}
+
+.apple-link:hover::after,
+.apple-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* ==========================================================================
+   Accessible Focus Ring
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   Below-the-fold CSS Containment (Modern Web Guidance Performance)
+   ========================================================================== */
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* ==========================================================================
+   View Transitions & Reduced Motion Guard
+   ========================================================================== */
+::view-transition-old(project-cover),
+::view-transition-new(project-cover) {
+  height: 100%;
+  object-fit: cover;
+  border-radius: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Subtle glass edge shimmer on idle project cards */
+@keyframes glassShimmer {
+  0%, 100% {
+    opacity: 0.32;
+    transform: translateX(-18%) translateY(-8%);
+  }
+  50% {
+    opacity: 0.68;
+    transform: translateX(18%) translateY(8%);
+  }
+}
+
+.card-idle-shimmer {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: glassShimmer 9s var(--ease-fluid) infinite;
+  }
+}
