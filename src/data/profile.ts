@@ -26,7 +26,6 @@ export const PROFILE = {
     "Engineering production web platforms, real-time voice pipelines, and calibrated ML microservices with React, Next.js, TypeScript, FastAPI, and PostgreSQL.",
   email: "vsshriram77@gmail.com",
   collegeEmail: "shriram.cse24@cmrit.ac.in",
-  phone: "+91 9108628424",
   github: "https://github.com/shribeingshri",
   githubUsername: "shribeingshri",
   linkedin: "https://www.linkedin.com/in/shriram-vs-4ba367270",

@@ -33,43 +33,46 @@ export function GooeyButton({
 }: GooeyButtonProps) {
   const { navigateWithLiquid, reducedMotion } = useLiquid();
   const ref = useRef<HTMLDivElement | null>(null);
-
-  const [magnet, setMagnet] = useState({ x: 0, y: 0 });
-  const [blobOrigin, setBlobOrigin] = useState({ x: 50, y: 50 });
+  const blobRef = useRef<HTMLSpanElement | null>(null);
   const [hovered, setHovered] = useState(false);
 
-  const updateOrigin = (e: React.PointerEvent<HTMLElement>) => {
+  const updateOriginDOM = (e: React.PointerEvent<HTMLElement>) => {
     const el = ref.current;
-    if (!el) return;
+    const blob = blobRef.current;
+    if (!el || !blob) return;
     const rect = el.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
     const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
-    setBlobOrigin({ x, y });
+    blob.style.left = `${x.toFixed(1)}%`;
+    blob.style.top = `${y.toFixed(1)}%`;
   };
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    updateOrigin(e);
+    updateOriginDOM(e);
     setHovered(true);
+    if (ref.current && !reducedMotion) {
+      ref.current.style.willChange = "transform";
+    }
   };
 
+  // Zero React state updates on pointermove: mutate transform directly on ref
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (reducedMotion || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    // Magnetic shift within button proximity (Section 9)
-    setMagnet({
-      x: Math.max(-7, Math.min(7, dx * 0.16)),
-      y: Math.max(-5, Math.min(5, dy * 0.16)),
-    });
+    const mx = Math.max(-7, Math.min(7, (e.clientX - cx) * 0.16));
+    const my = Math.max(-5, Math.min(5, (e.clientY - cy) * 0.16));
+    ref.current.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
   };
 
   const handlePointerLeave = (e: React.PointerEvent<HTMLElement>) => {
-    updateOrigin(e);
+    updateOriginDOM(e);
     setHovered(false);
-    setMagnet({ x: 0, y: 0 });
+    if (ref.current) {
+      ref.current.style.transform = "translate3d(0, 0, 0)";
+      ref.current.style.willChange = "auto";
+    }
   };
 
   const handleInternalClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -109,24 +112,21 @@ export function GooeyButton({
   const inner = (
     <motion.div
       ref={ref}
-      animate={{ x: magnet.x, y: magnet.y }}
       whileHover={reducedMotion ? undefined : { scale: 1.03 }}
       whileTap={reducedMotion ? undefined : { scale: 0.97 }}
       transition={{ type: "spring", stiffness: 175, damping: 21, mass: 1 }}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-pill px-6 py-3.5 text-sm font-medium tracking-tight transition-colors duration-300 ${baseStyles} ${
+      className={`group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-pill px-6 py-3.5 text-sm font-medium tracking-tight transition-[transform,colors] duration-200 ease-apple ${baseStyles} ${
         disabled ? "pointer-events-none opacity-50" : ""
       } ${className}`}
     >
-      {/* Directional pouring liquid blob (Section 6.5) */}
       <span
+        ref={blobRef}
         aria-hidden="true"
-        className="pointer-events-none absolute h-[260%] w-[220%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-500 ease-apple"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[260%] w-[220%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-500 ease-apple"
         style={{
-          left: `${blobOrigin.x}%`,
-          top: `${blobOrigin.y}%`,
           background: blobFill,
           transform: `translate(-50%, -50%) scale(${hovered ? 1 : 0})`,
         }}

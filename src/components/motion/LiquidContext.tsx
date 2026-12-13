@@ -41,6 +41,7 @@ interface LiquidContextValue {
   setPalette: (palette: LiquidPalette) => void;
   resetPalette: () => void;
   qualityTier: QualityTier;
+  downgradeQualityTier: () => void;
   reducedMotion: boolean;
   ambientPaused: boolean;
   toggleAmbientPaused: () => void;
@@ -91,9 +92,9 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
     syncMotion();
     mq.addEventListener("change", syncMotion);
 
-    // Hardware capability tier heuristic (Section 10)
     const cores = navigator.hardwareConcurrency || 4;
     const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 4;
+    const isMobile = window.matchMedia("(pointer: coarse)").matches;
     let hasWebGL = false;
     try {
       const c = document.createElement("canvas");
@@ -104,13 +105,21 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
 
     if (!hasWebGL || cores <= 2 || mem <= 2) {
       setQualityTier("low");
-    } else if (cores <= 4 || mem <= 4) {
+    } else if (isMobile || cores <= 4 || mem <= 4) {
       setQualityTier("mid");
     } else {
       setQualityTier("high");
     }
 
     return () => mq.removeEventListener("change", syncMotion);
+  }, []);
+
+  const downgradeQualityTier = useCallback(() => {
+    setQualityTier((prev) => {
+      if (prev === "high") return "mid";
+      if (prev === "mid") return "low";
+      return "low";
+    });
   }, []);
 
   // Sync CSS custom properties for active liquid identity
@@ -135,7 +144,6 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
       revealTimerRef.current = window.setTimeout(() => {
         setTransition((prev) => ({ ...prev, phase: "idle" }));
         setActiveSharedSlug(null);
-        // Accessible focus routing to primary page heading
         const heading = document.querySelector<HTMLElement>("main h1");
         if (heading) {
           if (!heading.hasAttribute("tabindex")) {
@@ -184,7 +192,6 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
         setPaletteState(opts.palette);
       }
 
-      // Immediate navigation under reduced motion
       if (reducedMotion) {
         router.push(href);
         return;
@@ -194,8 +201,6 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
         setActiveSharedSlug(opts.sharedSlug);
       }
 
-      // Prefer native View Transitions API when supported for shared-element morphing,
-      // paired with our liquid wave overlay
       setTransition({ phase: "covering", palette: targetPalette });
 
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
@@ -212,7 +217,6 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
         }
         window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 
-        // Safety fallback if pathname was only a hash or already cached
         if (revealTimerRef.current) window.clearTimeout(revealTimerRef.current);
         revealTimerRef.current = window.setTimeout(() => {
           setTransition((prev) =>
@@ -234,6 +238,7 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
       setPalette,
       resetPalette,
       qualityTier,
+      downgradeQualityTier,
       reducedMotion,
       ambientPaused,
       toggleAmbientPaused,
@@ -251,6 +256,7 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
       setPalette,
       resetPalette,
       qualityTier,
+      downgradeQualityTier,
       reducedMotion,
       ambientPaused,
       toggleAmbientPaused,

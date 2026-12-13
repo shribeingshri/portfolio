@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight, ExternalLink, Github, PlayCircle, Star } from "lucide-react";
@@ -28,66 +28,20 @@ export function LiquidProjectCard({
     resetCursor,
     navigateWithLiquid,
     reducedMotion,
-    qualityTier,
     activeSharedSlug,
   } = useLiquid();
 
-  const rawId = useId();
-  const filterId = `liquid-card-disp-${rawId.replace(/:/g, "")}`;
-
   const cardRef = useRef<HTMLElement | null>(null);
-  const turbRef = useRef<SVGFETurbulenceElement | null>(null);
-  const dispRef = useRef<SVGFEDisplacementMapElement | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const sheenRef = useRef<HTMLDivElement | null>(null);
+  const auraRef = useRef<HTMLDivElement | null>(null);
 
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, sx: 50, sy: 50 });
   const [rippleRing, setRippleRing] = useState<{
     x: number;
     y: number;
     key: number;
   } | null>(null);
-  const [hovered, setHovered] = useState(false);
-
-  const rippleEnergyRef = useRef({ scale: 0, phase: 0, target: 0 });
-
-  // Decay displacement ripple smoothly over ~1.2s (Section 0B.5 & 6.4)
-  useEffect(() => {
-    return () => {
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  const startDisplacementLoop = () => {
-    if (reducedMotion || qualityTier === "low" || rafRef.current) return;
-
-    const tick = () => {
-      const state = rippleEnergyRef.current;
-      state.scale += (state.target - state.scale) * 0.14;
-      state.target *= 0.93; // ~1.2s smooth spring-like decay
-      state.phase += 0.018;
-
-      if (dispRef.current) {
-        dispRef.current.setAttribute("scale", state.scale.toFixed(2));
-      }
-      if (turbRef.current) {
-        const bfX = (0.012 + Math.sin(state.phase) * 0.002).toFixed(4);
-        const bfY = (0.016 + Math.cos(state.phase) * 0.002).toFixed(4);
-        turbRef.current.setAttribute("baseFrequency", `${bfX} ${bfY}`);
-      }
-
-      if (state.scale > 0.25 || state.target > 0.25) {
-        rafRef.current = window.requestAnimationFrame(tick);
-      } else {
-        if (dispRef.current) dispRef.current.setAttribute("scale", "0");
-        rafRef.current = null;
-      }
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
-  };
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    setHovered(true);
     setPalette(project.palette);
     setCursor({
       mode: "card",
@@ -96,40 +50,48 @@ export function LiquidProjectCard({
     });
 
     if (reducedMotion || !cardRef.current) return;
+    cardRef.current.style.willChange = "transform";
+    cardRef.current.style.transition =
+      "transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 350ms";
+
     const rect = cardRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
     const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
     setRippleRing({ x, y, key: Date.now() });
-    rippleEnergyRef.current.target = 18;
-    startDisplacementLoop();
   };
 
+  // Zero React state updates on pointermove: mutate transform & sheen directly on DOM refs
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (reducedMotion || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const ny = (e.clientY - rect.top) / Math.max(rect.height, 1);
 
-    // Subtle 3D tilt (max ~4 deg) + sliding specular sheen
-    setTilt({
-      rx: (0.5 - ny) * 6.5,
-      ry: (nx - 0.5) * 7.5,
-      sx: nx * 100,
-      sy: ny * 100,
-    });
+    const rx = (0.5 - ny) * 5.5;
+    const ry = (nx - 0.5) * 6.5;
+    const sx = (nx * 100).toFixed(1);
+    const sy = (ny * 100).toFixed(1);
 
-    const velocityBoost = Math.min(16, Math.hypot(e.movementX, e.movementY) * 0.55);
-    rippleEnergyRef.current.target = Math.max(
-      rippleEnergyRef.current.target,
-      6 + velocityBoost
-    );
-    startDisplacementLoop();
+    cardRef.current.style.transform = `perspective(1200px) rotateX(${rx.toFixed(
+      2
+    )}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -5px, 0)`;
+
+    if (sheenRef.current) {
+      sheenRef.current.style.background = `radial-gradient(500px circle at ${sx}% ${sy}%, rgba(255,255,255,0.14), transparent 45%)`;
+    }
+    if (auraRef.current) {
+      auraRef.current.style.background = `radial-gradient(circle at ${sx}% ${sy}%, ${project.palette.primary}33, ${project.palette.accent}18, transparent 68%)`;
+    }
   };
 
   const handlePointerLeave = () => {
-    setHovered(false);
-    setTilt({ rx: 0, ry: 0, sx: 50, sy: 50 });
-    rippleEnergyRef.current.target = 0;
+    if (cardRef.current) {
+      cardRef.current.style.transition =
+        "transform 650ms cubic-bezier(0.16, 1, 0.3, 1), border-color 350ms";
+      cardRef.current.style.transform =
+        "perspective(1200px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)";
+      cardRef.current.style.willChange = "auto";
+    }
     resetCursor();
     resetPalette();
   };
@@ -178,62 +140,27 @@ export function LiquidProjectCard({
         delay: Math.min(index * 0.08, 0.28),
         ease: [0.16, 1, 0.3, 1],
       }}
-      style={{
-        transform: reducedMotion
-          ? undefined
-          : `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${
-              hovered ? -5 : 0
-            }px)`,
-        transition: hovered
-          ? "transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 350ms"
-          : "transform 650ms cubic-bezier(0.16, 1, 0.3, 1), border-color 350ms",
-      }}
       className={`glass-surface group relative flex cursor-pointer flex-col overflow-hidden rounded-card p-3.5 sm:p-4 ${
-        variant === "featured" ? "lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-6" : ""
+        variant === "featured"
+          ? "lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-6"
+          : ""
       }`}
     >
-      {/* Inline SVG Water-Surface Displacement Shader (1 WebGL context rule compliant) */}
-      {!reducedMotion && qualityTier !== "low" && (
-        <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
-          <defs>
-            <filter id={filterId} x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence
-                ref={turbRef}
-                type="fractalNoise"
-                baseFrequency="0.012 0.016"
-                numOctaves={2}
-                seed={index + 3}
-                result="rippleNoise"
-              />
-              <feDisplacementMap
-                ref={dispRef}
-                in="SourceGraphic"
-                in2="rippleNoise"
-                scale="0"
-                xChannelSelector="R"
-                yChannelSelector="G"
-              />
-            </filter>
-          </defs>
-        </svg>
-      )}
-
       {/* Idle faint slow glass shimmer + hover project-coloured aura */}
       <div
+        ref={auraRef}
         aria-hidden="true"
         className="card-idle-shimmer pointer-events-none absolute -inset-24 -z-10 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-65"
         style={{
-          background: `radial-gradient(circle at ${tilt.sx}% ${tilt.sy}%, ${project.palette.primary}33, ${project.palette.accent}18, transparent 68%)`,
+          background: `radial-gradient(circle at 50% 50%, ${project.palette.primary}33, ${project.palette.accent}18, transparent 68%)`,
         }}
       />
 
       {/* Specular light sheen gliding across glass surface */}
       <div
+        ref={sheenRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{
-          background: `radial-gradient(520px circle at ${tilt.sx}% ${tilt.sy}%, rgba(255,255,255,0.13), transparent 45%)`,
-        }}
       />
 
       {/* Frosted-Glass Framed Cover Media (16:10) */}
@@ -245,15 +172,7 @@ export function LiquidProjectCard({
           viewTransitionName: isSharedActive ? "project-cover" : undefined,
         }}
       >
-        <div
-          className="relative h-full w-full transition-transform duration-700 ease-apple group-hover:scale-[1.025]"
-          style={{
-            filter:
-              !reducedMotion && qualityTier !== "low" && hovered
-                ? `url(#${filterId})`
-                : undefined,
-          }}
-        >
+        <div className="relative h-full w-full transition-transform duration-700 ease-apple group-hover:scale-[1.025]">
           <Image
             src={project.coverImage}
             alt={project.coverAlt}
@@ -284,16 +203,14 @@ export function LiquidProjectCard({
               left: `${rippleRing.x}%`,
               top: `${rippleRing.y}%`,
               borderColor: project.palette.accent,
-              boxShadow: `0 0 36px ${project.palette.primary}`,
+              boxShadow: `0 0 28px ${project.palette.primary}`,
             }}
           />
         )}
 
-        {/* Top Credibility Badge & GitHub Language Chip */}
+        {/* Top Credibility Badge & GitHub Language Chip (no redundant backdrop-filter inside card) */}
         <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex flex-wrap items-center justify-between gap-2">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-pill border border-white/20 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-md"
-          >
+          <span className="inline-flex items-center gap-1.5 rounded-pill border border-white/20 bg-slate-950/85 px-3 py-1 text-[11px] font-semibold tracking-wide text-white">
             <span
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: project.palette.accent }}
@@ -301,7 +218,7 @@ export function LiquidProjectCard({
             {project.badge}
           </span>
 
-          <span className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-slate-950/70 px-2.5 py-1 font-mono text-[11px] text-slate-200 backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-slate-950/80 px-2.5 py-1 font-mono text-[11px] text-slate-200">
             <span
               className="h-2 w-2 rounded-full"
               style={{
@@ -328,10 +245,7 @@ export function LiquidProjectCard({
       >
         <div>
           <div className="flex items-center justify-between gap-2">
-            <p
-              className="text-eyebrow"
-              style={{ color: project.palette.accent }}
-            >
+            <p className="text-eyebrow" style={{ color: project.palette.accent }}>
               {project.category}
             </p>
             <span className="font-mono text-xs text-subtle">{project.year}</span>
@@ -351,7 +265,7 @@ export function LiquidProjectCard({
             {project.results.slice(0, 2).map((metric) => (
               <span
                 key={metric.label}
-                className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-surface/65 px-3 py-1 text-xs text-muted"
+                className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-elevated/70 px-3 py-1 text-xs text-muted"
               >
                 <strong className="font-semibold text-ink">{metric.value}</strong>
                 <span className="truncate">{metric.label}</span>
@@ -359,7 +273,7 @@ export function LiquidProjectCard({
             ))}
           </div>
 
-          {/* GitHub Mini Language Bar (Section 0A Extra) */}
+          {/* GitHub Mini Language Bar */}
           <div
             aria-label="Repository language distribution"
             className="mt-4 flex h-1.5 w-full overflow-hidden rounded-full bg-hairline"
@@ -377,7 +291,7 @@ export function LiquidProjectCard({
           </div>
         </div>
 
-        {/* Action Links Row (GitHub, Live Demo, Video Demo, Case Study) */}
+        {/* Action Links Row */}
         <div
           data-external-action="true"
           className="mt-5 flex flex-wrap items-center gap-2 border-t border-hairline pt-4"
@@ -387,7 +301,7 @@ export function LiquidProjectCard({
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-surface/70 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/50"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-elevated/70 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/50"
           >
             <Github className="h-3.5 w-3.5" />
             GitHub
@@ -399,7 +313,7 @@ export function LiquidProjectCard({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-surface/70 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/50"
+              className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-elevated/70 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/50"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Live Demo
@@ -412,7 +326,7 @@ export function LiquidProjectCard({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-surface/70 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/50"
+              className="inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-elevated/70 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/50"
             >
               <PlayCircle className="h-3.5 w-3.5" />
               Video Demo

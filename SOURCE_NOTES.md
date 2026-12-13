@@ -12,7 +12,6 @@ This file records the exact origin of every project, metric, credential, and ass
 | Location | Bengaluru, Karnataka, India (`IST · UTC+5:30`) | Resume (p. 1: Medahalli, Bengaluru – 560049) |
 | Primary Email | `vsshriram77@gmail.com` | Resume (p. 1) |
 | Academic Email | `shriram.cse24@cmrit.ac.in` | Resume (p. 1) |
-| Phone | `+91 9108628424` | Resume (p. 1) |
 | GitHub | `https://github.com/shribeingshri` | Resume (p. 1) & GitHub API |
 | LinkedIn | `https://www.linkedin.com/in/shriram-vs-4ba367270` | Resume (p. 1) |
 | X / Twitter | *Omitted (`null` on GitHub, absent on Resume)* | Per Rule 3: not invented |

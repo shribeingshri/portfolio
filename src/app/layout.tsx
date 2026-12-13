@@ -4,7 +4,7 @@ import "./globals.css";
 import { PROFILE } from "@/data/profile";
 import { LiquidProvider } from "@/components/motion/LiquidContext";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
-import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
+import { LiquidCanvasLoader } from "@/components/liquid/LiquidCanvasLoader";
 import { LiquidCursor } from "@/components/liquid/LiquidCursor";
 import { LiquidTransitionOverlay } from "@/components/liquid/LiquidTransitionOverlay";
 import { Navbar } from "@/components/layout/Navbar";
@@ -95,7 +95,6 @@ const PERSON_JSON_LD = {
   name: PROFILE.name,
   jobTitle: PROFILE.role,
   email: `mailto:${PROFILE.email}`,
-  telephone: PROFILE.phone,
   url: SITE_URL,
   image: `${SITE_URL}${PROFILE.avatar}`,
   address: {
@@ -139,7 +138,7 @@ export default function RootLayout({
         </a>
         <LiquidProvider>
           <SmoothScrollProvider>
-            <LiquidCanvas />
+            <LiquidCanvasLoader />
             <LiquidCursor />
             <LiquidTransitionOverlay />
             <Navbar />

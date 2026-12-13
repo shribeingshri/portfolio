@@ -188,20 +188,20 @@ html.lenis body {
 }
 
 /* ==========================================================================
-   Frosted Glass & Surface Primitives
+   Frosted Glass & Surface Primitives (Optimized 12px blur, single-pass)
    ========================================================================== */
 .glass-surface {
   background: var(--bg-surface);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--glass-shadow);
 }
 
 .glass-pill {
   background: var(--bg-elevated);
-  backdrop-filter: blur(20px) saturate(170%);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--glass-shadow);
 }

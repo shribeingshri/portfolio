@@ -1,16 +1,23 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { useLiquid } from "@/components/motion/LiquidContext";
 
 export function LiquidCursor() {
   const { cursor, reducedMotion, palette } = useLiquid();
   const [enabled, setEnabled] = useState(false);
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const coreRef = useRef<HTMLDivElement | null>(null);
   const blobRef = useRef<HTMLDivElement | null>(null);
   const tailRef = useRef<HTMLDivElement | null>(null);
   const labelRef = useRef<HTMLDivElement | null>(null);
+  const cursorModeRef = useRef(cursor.mode);
+
+  useEffect(() => {
+    cursorModeRef.current = cursor.mode;
+  }, [cursor.mode]);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -28,12 +35,12 @@ export function LiquidCursor() {
     if (!enabled) return;
 
     const pos = {
-      tx: -120,
-      ty: -120,
-      bx: -120,
-      by: -120,
-      lx: -120,
-      ly: -120,
+      tx: -160,
+      ty: -160,
+      bx: -160,
+      by: -160,
+      lx: -160,
+      ly: -160,
       visible: false,
       hoverKind: "none" as "none" | "interactive" | "text",
     };
@@ -63,31 +70,50 @@ export function LiquidCursor() {
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("mouseleave", onLeave);
 
-    let rafId = 0;
+    // Synced to the single GSAP ticker clock (no separate rAF loop)
+    // SVG gooey filter is scoped to a tiny 140x140px box centered on the blob!
     const tick = () => {
-      rafId = window.requestAnimationFrame(tick);
-
-      // Section 6.2: 0.12 lerp smoothing for main blob, 0.075 for metaball tail
-      pos.bx += (pos.tx - pos.bx) * 0.13;
-      pos.by += (pos.ty - pos.by) * 0.13;
-      pos.lx += (pos.bx - pos.lx) * 0.16;
-      pos.ly += (pos.by - pos.ly) * 0.16;
+      pos.bx += (pos.tx - pos.bx) * 0.14;
+      pos.by += (pos.ty - pos.by) * 0.14;
+      pos.lx += (pos.bx - pos.lx) * 0.18;
+      pos.ly += (pos.by - pos.ly) * 0.18;
 
       const vx = pos.tx - pos.bx;
       const vy = pos.ty - pos.by;
       const speed = Math.min(Math.hypot(vx, vy), 90);
       const angle = Math.atan2(vy, vx) * (180 / Math.PI);
 
-      const isCard = cursor.mode === "card";
-      const stretch = isCard ? 1 : 1 + (speed / 90) * 0.42;
+      const isCard = cursorModeRef.current === "card";
+      const stretch = isCard ? 1 : 1 + (speed / 90) * 0.4;
       const squash = isCard ? 1 : 1 / Math.sqrt(stretch);
 
       let blobScale = 1;
-      if (isCard) blobScale = 2.35;
-      else if (pos.hoverKind === "interactive") blobScale = 1.48;
+      if (isCard) blobScale = 2.3;
+      else if (pos.hoverKind === "interactive") blobScale = 1.45;
       else if (pos.hoverKind === "text") blobScale = 0.55;
 
       const opacity = pos.visible ? 1 : 0;
+
+      // Move the small 140x140 gooey filter stage to the blob center
+      if (stageRef.current) {
+        stageRef.current.style.opacity = String(opacity);
+        stageRef.current.style.transform = `translate3d(${pos.bx - 70}px, ${pos.by - 70}px, 0)`;
+      }
+
+      if (blobRef.current) {
+        blobRef.current.style.transform = `translate3d(70px, 70px, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${
+          blobScale * stretch
+        }, ${blobScale * squash})`;
+      }
+
+      if (tailRef.current) {
+        const relX = 70 + (pos.lx - pos.bx);
+        const relY = 70 + (pos.ly - pos.by);
+        tailRef.current.style.opacity = String(isCard ? 0.5 : 0.78);
+        tailRef.current.style.transform = `translate3d(${relX}px, ${relY}px, 0) translate(-50%, -50%) scale(${
+          isCard ? 1.2 : 0.62
+        })`;
+      }
 
       if (coreRef.current) {
         const coreScale = isCard ? 0 : pos.hoverKind === "text" ? 0.5 : 1;
@@ -95,20 +121,6 @@ export function LiquidCursor() {
         coreRef.current.style.transform = `translate3d(${pos.tx}px, ${pos.ty}px, 0) translate(-50%, -50%) scale(${
           pos.hoverKind === "text" ? 0.35 : coreScale
         }, ${pos.hoverKind === "text" ? 2.1 : coreScale})`;
-      }
-
-      if (blobRef.current) {
-        blobRef.current.style.opacity = String(opacity);
-        blobRef.current.style.transform = `translate3d(${pos.bx}px, ${pos.by}px, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${
-          blobScale * stretch
-        }, ${blobScale * squash})`;
-      }
-
-      if (tailRef.current) {
-        tailRef.current.style.opacity = String(isCard ? opacity * 0.5 : opacity * 0.78);
-        tailRef.current.style.transform = `translate3d(${pos.lx}px, ${pos.ly}px, 0) translate(-50%, -50%) scale(${
-          isCard ? 1.2 : 0.62
-        })`;
       }
 
       if (labelRef.current) {
@@ -119,14 +131,14 @@ export function LiquidCursor() {
       }
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    gsap.ticker.add(tick);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("mouseleave", onLeave);
     };
-  }, [enabled, cursor.mode]);
+  }, [enabled]);
 
   if (!enabled) return null;
 
@@ -137,15 +149,14 @@ export function LiquidCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[90] overflow-hidden"
     >
-      {/* SVG Gooey Metaball Filter (Section 2 & 6.2) */}
       <svg className="hidden" width="0" height="0">
         <defs>
           <filter id="apple-liquid-goo">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
             <feColorMatrix
               in="blur"
               mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
               result="goo"
             />
             <feComposite in="SourceGraphic" in2="goo" operator="atop" />
@@ -153,22 +164,23 @@ export function LiquidCursor() {
         </defs>
       </svg>
 
-      {/* Metaball filtered layer */}
+      {/* Scoped 140x140px SVG Gooey Filter Stage (never full-screen!) */}
       <div
-        className="fixed inset-0"
-        style={{ filter: "url(#apple-liquid-goo)" }}
+        ref={stageRef}
+        className="fixed left-0 top-0 h-[140px] w-[140px] opacity-0"
+        style={{
+          filter: "url(#apple-liquid-goo)",
+          willChange: "transform",
+        }}
       >
         <div
           ref={tailRef}
-          className="fixed left-0 top-0 h-8 w-8 rounded-full opacity-0 transition-colors duration-300"
-          style={{
-            backgroundColor: activeColor,
-            opacity: 0.3,
-          }}
+          className="absolute left-0 top-0 h-8 w-8 rounded-full transition-colors duration-300"
+          style={{ backgroundColor: activeColor, opacity: 0.3 }}
         />
         <div
           ref={blobRef}
-          className="fixed left-0 top-0 h-9 w-9 rounded-full opacity-0 transition-colors duration-300"
+          className="absolute left-0 top-0 h-9 w-9 rounded-full transition-colors duration-300"
           style={{
             backgroundColor:
               cursor.mode === "card"
@@ -182,10 +194,10 @@ export function LiquidCursor() {
       <div
         ref={coreRef}
         className="fixed left-0 top-0 h-2 w-2 rounded-full opacity-0 transition-colors duration-200"
-        style={{ backgroundColor: activeColor }}
+        style={{ backgroundColor: activeColor, willChange: "transform" }}
       />
 
-      {/* Project card "View" pill label */}
+      {/* Project card "View" label */}
       <div
         ref={labelRef}
         className="fixed left-0 top-0 flex items-center justify-center text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-950 opacity-0 transition-opacity duration-200"
